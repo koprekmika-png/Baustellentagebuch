@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baustellentagebuch – Rückfragen | ProdSync</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange: #FF974D;
+    --black: #000000;
+    --white: #FFFFFF;
+    --gray: #4E4D4D;
+    --light: #F5F5F5;
+    --border: #E5E5E5;
+  }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--black);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span {
+    color: var(--orange);
+  }
+
+  .header-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  /* Hero */
+  .hero {
+    background: var(--black);
+    padding: 64px 48px 56px;
+    border-bottom: 3px solid var(--orange);
+  }
+
+  .hero-label {
+    display: inline-block;
+    background: var(--orange);
+    color: var(--black);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    max-width: 680px;
+    margin-bottom: 20px;
+  }
+
+  .hero p {
+    font-size: 16px;
+    font-weight: 400;
+    color: #999;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    background: var(--light);
+    padding: 16px 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--orange);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray);
+    white-space: nowrap;
+  }
+
+  /* Main content */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 56px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.3s; }
+  .section:nth-child(7) { animation-delay: 0.35s; }
+  .section:nth-child(8) { animation-delay: 0.4s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--black);
+  }
+
+  .section-number {
+    width: 36px;
+    height: 36px;
+    background: var(--orange);
+    color: var(--black);
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  /* Questions */
+  .question {
+    margin-bottom: 20px;
+    padding: 20px 24px;
+    background: var(--light);
+    border-left: 3px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .question:has(textarea:focus),
+  .question.active {
+    border-left-color: var(--orange);
+    background: #FFF8F4;
+  }
+
+  .question label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .question textarea {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    padding: 12px 14px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    resize: vertical;
+    min-height: 72px;
+    transition: border-color 0.2s;
+    outline: none;
+    line-height: 1.5;
+  }
+
+  .question textarea:focus {
+    border-color: var(--orange);
+  }
+
+  .question textarea::placeholder {
+    color: #bbb;
+    font-weight: 400;
+  }
+
+  /* Submit section */
+  .submit-section {
+    background: var(--black);
+    padding: 40px 48px;
+    margin: 0 -48px -80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .submit-info {
+    color: #999;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .submit-info strong {
+    color: var(--white);
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .btn-submit {
+    background: var(--orange);
+    color: var(--black);
+    border: none;
+    padding: 16px 36px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-submit:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+  }
+
+  .btn-submit:active {
+    transform: translateY(0);
+  }
+
+  /* Success state */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .success-overlay.show {
+    display: flex;
+  }
+
+  .success-box {
+    background: var(--white);
+    padding: 56px 48px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+    animation: popIn 0.3s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--orange);
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .success-box h2 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .success-box p {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .header { padding: 20px 24px; }
+    .hero { padding: 48px 24px 40px; }
+    .progress-bar { padding: 14px 24px; }
+    .main { padding: 36px 24px 64px; }
+    .submit-section { padding: 32px 24px; margin: 0 -24px -64px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">Prod<span>Sync</span></div>
+  <div class="header-tag">Interne Konzeptentwicklung</div>
+</header>
+
+<div class="hero">
+  <div class="hero-label">Baustellentagebuch – Digitalisierung</div>
+  <h1>Wir brauchen deine Antworten.</h1>
+  <p>Damit wir ein sinnvolles MVP bauen können, haben wir gezielte Fragen zu eurem Betrieb, euren Abläufen und euren Anforderungen. Je mehr du ausfüllst, desto besser wird das Ergebnis.</p>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-text" id="progressText">0 / 32 beantwortet</div>
+</div>
+
+<div class="main">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <div class="section-title">Betrieb & Struktur</div>
+    </div>
+    <div class="question"><label>Wie viele Baustellen laufen typischerweise gleichzeitig?</label><textarea placeholder="z.B. 3–5 gleichzeitig..."></textarea></div>
+    <div class="question"><label>Wie groß sind die Baustellen im Schnitt? (Laufzeit, Teamgröße)</label><textarea placeholder="z.B. 4–8 Wochen, 3–6 Personen..."></textarea></div>
+    <div class="question"><label>Gibt es verschiedene Projekttypen? (z.B. Neubau, Sanierung, Tiefbau)</label><textarea placeholder="z.B. hauptsächlich Rohbau und Sanierung..."></textarea></div>
+    <div class="question"><label>Arbeitet ihr mit Subunternehmern? Sollen diese auch ins Tagebuch?</label><textarea placeholder="z.B. ja, Elektriker und Installateure..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <div class="section-title">Aktuelle Situation</div>
+    </div>
+    <div class="question"><label>Wie wird das Tagebuch aktuell geführt – Papier, Excel, gar nicht?</label><textarea placeholder="z.B. meistens gar nicht, manchmal Zettel..."></textarea></div>
+    <div class="question"><label>Was sind die größten Probleme mit dem aktuellen Prozess?</label><textarea placeholder="z.B. vergessen, niemand zuständig, zu aufwendig..."></textarea></div>
+    <div class="question"><label>Gab es schon mal rechtliche Konsequenzen wegen fehlendem Tagebuch?</label><textarea placeholder="z.B. nein, aber Bedenken vorhanden..."></textarea></div>
+    <div class="question"><label>Wer ist aktuell verantwortlich dafür, dass es geführt wird?</label><textarea placeholder="z.B. theoretisch der Bauleiter, in der Praxis niemand..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <div class="section-title">Nutzer & Bedienung</div>
+    </div>
+    <div class="question"><label>Wer soll das Tagebuch täglich befüllen? (Polier, Bauleiter, beides?)</label><textarea placeholder="z.B. Polier direkt auf der Baustelle..."></textarea></div>
+    <div class="question"><label>Wie technikaffin sind die Personen auf der Baustelle?</label><textarea placeholder="z.B. Smartphones ja, aber keine komplexen Apps..."></textarea></div>
+    <div class="question"><label>Welche Geräte werden auf der Baustelle genutzt? (Smartphone, Tablet?)</label><textarea placeholder="z.B. Android-Smartphones, privat..."></textarea></div>
+    <div class="question"><label>Welche Apps werden aktuell auf der Baustelle schon genutzt?</label><textarea placeholder="z.B. WhatsApp, Fotos, manchmal Excel..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <div class="section-title">Inhalte & Pflichtfelder</div>
+    </div>
+    <div class="question"><label>Welche Informationen müssen zwingend ins Tagebuch?</label><textarea placeholder="z.B. Datum, Wetter, Mitarbeiter, Arbeiten, Lieferungen..."></textarea></div>
+    <div class="question"><label>Gibt es interne Vorgaben oder Vorlagen, die ihr aktuell nutzt?</label><textarea placeholder="z.B. Vorlage vom Architekten, eigener Vordruck..."></textarea></div>
+    <div class="question"><label>Sollen Fotos von der Baustelle mit ins Dokument?</label><textarea placeholder="z.B. ja, 1–3 Fotos pro Tag..."></textarea></div>
+    <div class="question"><label>Wie detailliert sollen die ausgeführten Arbeiten beschrieben werden?</label><textarea placeholder="z.B. Stichwörter reichen, kein Fließtext nötig..."></textarea></div>
+    <div class="question"><label>Gibt es spezifische Normen oder Vorschriften, die ihr einhalten müsst?</label><textarea placeholder="z.B. VOB, besondere Auflagen vom Bauherrn..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <div class="section-title">Output & Dokument</div>
+    </div>
+    <div class="question"><label>Wo soll das fertige PDF gespeichert werden? (intern, Cloud, beides?)</label><textarea placeholder="z.B. intern auf dem PC, zusätzlich per E-Mail..."></textarea></div>
+    <div class="question"><label>Soll der Bauherr Zugriff auf das Tagebuch haben?</label><textarea placeholder="z.B. nein, nur bei Bedarf..."></textarea></div>
+    <div class="question"><label>Wie oft soll ein PDF generiert werden – täglich, wöchentlich, am Projektende?</label><textarea placeholder="z.B. täglich automatisch..."></textarea></div>
+    <div class="question"><label>Braucht das Dokument eine digitale oder physische Unterschrift?</label><textarea placeholder="z.B. Name + Datum reicht..."></textarea></div>
+    <div class="question"><label>Soll das Tagebuch nachträglich bearbeitbar sein, oder nach Erstellung gesperrt?</label><textarea placeholder="z.B. einmal erstellt, nicht mehr änderbar..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <div class="section-title">Integration & Systeme</div>
+    </div>
+    <div class="question"><label>Nutzt ihr bereits eine Software zur Baustellen- oder Projektverwaltung?</label><textarea placeholder="z.B. nein, alles per Excel und E-Mail..."></textarea></div>
+    <div class="question"><label>Gibt es ein bestehendes System, in das das Tagebuch integriert werden soll?</label><textarea placeholder="z.B. nein, kann eigenständig sein..."></textarea></div>
+    <div class="question"><label>Werden Stunden oder Materialien aktuell irgendwo digital erfasst?</label><textarea placeholder="z.B. Stunden in Excel, Materialien gar nicht..."></textarea></div>
+    <div class="question"><label>Habt ihr bereits WhatsApp Business im Einsatz?</label><textarea placeholder="z.B. nein, nur privates WhatsApp..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <div class="section-title">Rechtliches & Datenschutz</div>
+    </div>
+    <div class="question"><label>Wer ist bei euch intern für Datenschutz zuständig?</label><textarea placeholder="z.B. niemand offiziell, Inhaber entscheidet..."></textarea></div>
+    <div class="question"><label>Gibt es Bedenken, Mitarbeiterdaten (Namen, Anwesenheit) digital zu speichern?</label><textarea placeholder="z.B. nein, solange sicher..."></textarea></div>
+    <div class="question"><label>Wie lange müssen die Tagebücher aufbewahrt werden – wisst ihr das?</label><textarea placeholder="z.B. weiß ich nicht genau..."></textarea></div>
+    <div class="question"><label>Soll das System auch für Subunternehmer nutzbar sein?</label><textarea placeholder="z.B. erstmal nur eigene Mitarbeiter..."></textarea></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <div class="section-title">Erwartungen & Rollout</div>
+    </div>
+    <div class="question"><label>Was wäre für euch das absolute Minimum, damit das System nützlich ist?</label><textarea placeholder="z.B. einfach, schnell, automatisches PDF..."></textarea></div>
+    <div class="question"><label>Was würde euch dazu bringen, das täglich wirklich zu nutzen?</label><textarea placeholder="z.B. keine App nötig, einfach per WhatsApp..."></textarea></div>
+    <div class="question"><label>Wie viele Personen müssten das System bedienen können?</label><textarea placeholder="z.B. 3–4 Poliere + 1 Bauleiter..."></textarea></div>
+    <div class="question"><label>Wäre Interesse vorhanden, das als zahlender erster Kunde zu testen?</label><textarea placeholder="z.B. ja, wenn Preis stimmt..."></textarea></div>
+  </div>
+
+  <div class="submit-section">
+    <div class="submit-info">
+      <strong>Fertig? Antworten absenden.</strong>
+      Du kannst auch nur Teile ausfüllen – jede Antwort hilft.
+    </div>
+    <button class="btn-submit" onclick="handleSubmit()">Antworten absenden →</button>
+  </div>
+
+</div>
+
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <polyline points="20 6 9 17 4 12" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Danke, das hilft sehr.</h2>
+    <p>Deine Antworten wurden gespeichert. Mika meldet sich mit dem nächsten Schritt.</p>
+  </div>
+</div>
+
+<script>
+  const textareas = document.querySelectorAll('textarea');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const total = textareas.length;
+
+  function updateProgress() {
+    let filled = 0;
+    textareas.forEach(t => { if (t.value.trim().length > 0) filled++; });
+    const pct = Math.round((filled / total) * 100);
+    progressFill.style.width = pct + '%';
+    progressText.textContent = filled + ' / ' + total + ' beantwortet';
+  }
+
+  textareas.forEach(t => {
+    t.addEventListener('input', updateProgress);
+    t.addEventListener('focus', () => t.closest('.question').classList.add('active'));
+    t.addEventListener('blur', () => t.closest('.question').classList.remove('active'));
+  });
+
+  async function handleSubmit() {
+    const formData = {};
+    document.querySelectorAll('.section').forEach((section) => {
+      const title = section.querySelector('.section-title').textContent;
+      section.querySelectorAll('.question').forEach((q) => {
+        const label = q.querySelector('label').textContent;
+        const val = q.querySelector('textarea').value.trim();
+        if (val) formData[title + ' – ' + label] = val;
+      });
+    });
+
+    const btn = document.querySelector('.btn-submit');
+    btn.textContent = 'Wird gesendet...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch('https://formspree.io/f/mreoggyz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      if (response.ok) {
+        document.getElementById('successOverlay').classList.add('show');
+      } else {
+        alert('Fehler beim Senden. Bitte nochmal versuchen.');
+        btn.textContent = 'Antworten absenden →';
+        btn.disabled = false;
+      }
+    } catch (e) {
+      alert('Verbindungsfehler. Bitte nochmal versuchen.');
+      btn.textContent = 'Antworten absenden →';
+      btn.disabled = false;
+    }
+  }
+
+  document.getElementById('successOverlay').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('show');
+  });
+</script>
+
+</body>
+</html>
